@@ -27,9 +27,9 @@ minute. Progress is reported by phase, so the wait is legible rather than a spin
 reference rather than guessing from names, and it is paid once: the result is cached, and the
 cache survives restarting Studio Pro. Everything after the first scan is instant.
 
-**Rescan** when you have changed the model and want the analysis to catch up. Nothing watches
-the model for you — the Mendix API exposes no model-change event, so an automatic refresh is
-not something any extension can offer.
+**Rescan** when you have changed the model and want the analysis to catch up. The C# API exposes
+no model-change event. On Studio Pro 11.12 and later, turn on the Maia tools (System → Agents) and
+the pane rescans by itself after a change *(1.4)*.
 
 ## Reading the Overview
 

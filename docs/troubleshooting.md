@@ -7,9 +7,10 @@ has nothing to show without one.
 
 ## Changes in Studio Pro are not reflected
 
-Press **Rescan**. Nothing watches the model for you: the C# Extensibility API exposes no
-model-change event, so no extension can refresh automatically. This is a documented limit, not
-a bug.
+Press **Rescan**. The C# Extensibility API exposes no model-change event, so on Studio Pro 10.24
+nothing watches the model for you. On 11.12 and later, turn on the Maia tools (System → Agents →
+Maia) and the pane rescans by itself 30 seconds after the last change; if it does not, check that
+*Rescan by itself* is on in the notice and that no dialog of the pane is open.
 
 ## The scan is slow
 
@@ -18,6 +19,11 @@ model. That is the cost of seeing every reference rather than inferring from nam
 
 It runs off Studio Pro's UI thread, so the IDE stays usable, and the result is cached — you pay
 it once per change, not once per question.
+
+From 1.4 the properties are read on several threads, half the processor's threads, between two and
+eight (at most four on Studio Pro 10). If you suspect it, set the environment variable
+`MENDIX_ARCHITECT_SEQUENTIAL_SCAN=1` before starting Studio Pro to read on one thread, and compare.
+System → Diagnostics shows the time and threads used.
 
 ## A number looks wrong
 

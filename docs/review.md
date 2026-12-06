@@ -112,6 +112,31 @@ reaches; they are listed with their size and how many documents depend on them.
 changed a little. Names and captions are ignored; the structure is compared. Each pair is a
 candidate for one shared microflow or snippet.
 
+### Repeated steps *(1.4)*
+
+Copied documents are compared whole. **Repeated steps** finds the same **chain of actions** pasted
+into several microflows or nanoflows that are otherwise different: the copy-paste a sub-microflow
+is for.
+
+- **A run** is a straight chain of actions: each has one outgoing flow, to the next, and the next
+  has no other incoming flow. A decision, merge, loop or event ends it. Loop bodies are read too.
+- **Two steps match** only when the action's settings are identical, apart from variable names
+  (`$Order` and `$NewOrder` read the same). Captions, colours and annotations do not count.
+- **A repeat** is at least three steps of more than one kind, in at least two places that do not
+  overlap (the same flow twice counts). Only the longest repeat is shown, unless a shorter one is
+  found in more places.
+- **Saving** is (places − 1) × steps: the actions that would go if the repeat became one
+  sub-microflow called from each place. Repeats are sorted by it.
+
+The tab shows the totals, *Most actions saved*, *Repeats by number of places*, and a card per
+repeat with its steps and every place, "from step N", with *Open*. Studio Pro's API cannot select
+an activity, so *Open* opens the flow and the card says where the copy starts.
+
+A repeat is a strong hint, not a refactoring: whether the steps belong together, and whether their
+inputs make clear parameters, stays your call. Rule **MF010** (a note) marks every copy after the
+first; the MCP tool `repeated_steps` lists them for an agent. A scan from before 1.4 has no step
+data: the tab asks for a rescan.
+
 ## Sensitive data
 
 *New in 1.1, the third view under Security.* Personal and secret attributes, and whether anonymous

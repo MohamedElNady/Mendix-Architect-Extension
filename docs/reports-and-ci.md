@@ -88,7 +88,8 @@ base scan.
 Against a commit or a saved scan: a plain-language summary for a pull request, the findings the
 change brings (security first, new against the base like the gate), what it fixes, the changed
 documents with the widest reach, and what changed. *Review as Markdown* exports it; the command line
-writes it with `check --review review.md`.
+writes it with `check --review review.md`. From 1.4 the [pull-request bot](pull-request-bot.md) posts
+it as a comment on every pull request.
 
 **Trend** places every saved scan by *when* it was taken rather than evenly, so a gap in the
 record looks like a gap. A snapshot exists only where someone pressed save: this is a record of

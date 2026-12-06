@@ -37,6 +37,16 @@ page, and the pane selects it, with what it calls and what calls it.
 The pane's tab shows how many findings are new since the analysis before, per document and rule. A
 notice lists them, and *Mark as seen* clears it. A reworded message is not "new".
 
+## Live rescan *(1.4)*
+
+On **Studio Pro 11.12 and later**, with the [Maia tools](agents-and-cli.md#maia-tools-without-a-server-14)
+turned on, Studio Pro's change events reach the pane. It says how many documents changed since the
+scan and, once the model has been quiet for 30 seconds, rescans by itself: "Rescanning in 12 s if
+nothing else changes". It never rescans while a scan runs or while one of its dialogs is open (a
+rename, delete or drafts dialog would lose your selection). **Rescan by itself** in the notice
+switches it off. An editor tab showing the same app picks up the new scan. On 10.24, or with the
+add-on off, **Rescan** stays a button.
+
 ## Scan finished
 
 A scan that takes longer than ten seconds ends with a Studio Pro notification, so you can work

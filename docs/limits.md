@@ -15,8 +15,10 @@ them *lexically*: it extracts names and resolves each against the model, so a st
 merely looks like a qualified name produces nothing. The failure mode is a missed reference,
 never an invented one. What it recovers and what it could not are both counted and reported.
 
-**There are no model-change events.** The C# API exposes only `ActiveDocumentChanged`. An
-incremental refresh is impossible, which is why rescanning is a button.
+**The C# API has no model-change events.** It exposes only `ActiveDocumentChanged`. An
+incremental refresh is impossible, which is why rescanning is a button. From 1.4, on Studio Pro
+11.12 and later, the web add-on that brings the Maia tools forwards the change events of Studio
+Pro's web API, and the pane rescans by itself once the model is quiet; it is still a full scan.
 
 **Studio Pro does not report its own version.** The host process file version is read
 instead, and labelled as such.

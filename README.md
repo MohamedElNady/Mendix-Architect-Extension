@@ -9,11 +9,11 @@ model once and answers the questions that otherwise cost an afternoon of clickin
 depends on this, what breaks if I change it, what can I safely remove, and how did this app
 end up shaped like this.
 
-Verified live on Studio Pro **10.24.10**, **11.12.0** and **11.14.0** from a single build (1.2 and 1.3: on 10.24.10 and 11.14.0), against a
+Verified live on Studio Pro **10.24.10**, **11.12.0** and **11.14.0** from a single build (1.2, 1.3 and 1.4: on 10.24.10 and 11.14.0), against a
 52 MB app (2,887 documents / 14,318 references) and a 62-module app (9,258 documents / 58,388
 references).
 
-**Version 1.3.0.** What changed: [CHANGELOG.md](CHANGELOG.md).
+**Version 1.4.0.** What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -36,6 +36,33 @@ The extension reads your app. It changes something only when you ask for it: del
 including documents, renaming, writing documentation or tidying a domain model. Each change is listed
 first, needs your confirmation, happens in one Studio Pro step and is never committed for you. The
 command-line tool never changes anything.
+
+---
+
+## What's new in 1.4.0
+
+**Many apps, every pull request, and Maia.** Full notes: [CHANGELOG.md](CHANGELOG.md).
+
+| Area | New in 1.4.0 |
+|---|---|
+| **Portfolio** | Every app scanned on this computer side by side: size against debt per document, module grades, go-live and Mendix 12 readiness, documentation, the trend, the weakest modules · *Export Markdown* · `portfolio` on the command line |
+| **Pull requests** | **One comment per pull request**, updated on every push: the review of the change and the gate, failing only on new findings · a **GitHub Action** and an **Azure Pipelines** template ([guide](docs/pull-request-bot.md)) |
+| **Maia** | **Turn on Maia tools** (Studio Pro 11.12+): 16 analyses and 4 actions as Maia tools, from the same package, no server or token |
+| **Live rescan** | On 11.12+ the pane sees Studio Pro's changes and rescans by itself once the model is quiet |
+| **Duplicates** | **Repeated steps**: the same chain of actions pasted into several flows, with the actions a sub-microflow would save · rule MF010 |
+| **Faster** | Properties read on several threads: about twice as fast on Studio Pro 11, a quarter faster on 10.24, the same result |
+| **Also** | 39 MCP tools · comparing with a commit no longer reports the app's own libraries as new · chart fixes |
+
+The screenshots use **Contoso Logistics** and three other invented Contoso apps. Every name in them is made up.
+
+| | |
+|---|---|
+| ![Portfolio](screenshots/42-portfolio.png) | ![Portfolio grades and readiness](screenshots/43-portfolio-grades-and-readiness.png) |
+| **Portfolio** — size against debt per document, and the trend | **Portfolio** — module grades and readiness per app |
+| ![Repeated steps](screenshots/44-repeated-steps.png) | ![Maia tools and live rescan](screenshots/45-maia-tools-and-live-rescan.png) |
+| **Repeated steps** — what one sub-microflow would save | **Maia tools and live rescan** — 20 tools for Maia, and a countdown to the rescan |
+| ![Pull-request bot](screenshots/46-pull-request-bot.png) | ![Dutch](screenshots/47-dutch.png) |
+| **Pull-request bot** — the action and the template, ready to copy | **Dutch** — the new views too |
 
 ---
 
@@ -215,7 +242,8 @@ More: [Explorer](screenshots/04-explorer.png) ·
   their evidence
 - **Safe delete** — what breaks, and what is freed, if an element were removed
 - **Tests** *(1.1)* — which microflows the unit tests reach, and the risky ones none reach
-- **Duplicates** *(1.1)* — copied-and-renamed microflows and pages
+- **Duplicates** *(1.1)* — copied-and-renamed microflows and pages; from 1.4 **repeated steps**, the
+  same chain of actions pasted into several flows
 - **Sensitive data** *(1.1)* — personal and secret attributes, and whether anonymous users or
   external systems can reach them
 - **Policies** *(1.1)* — *must* and *must not* rules on individual elements, checked live
@@ -241,13 +269,22 @@ More: [Explorer](screenshots/04-explorer.png) ·
   document changes; from 1.3 **module health** grades and work items for Azure DevOps or Jira
 - **Documentation** *(1.3)* — coverage, drafts written from the model, and a documentation set
 
+### Across apps *(new in 1.4)*
+
+- **Portfolio** — every app scanned on this computer side by side: size against debt per
+  document, module grades, go-live and Mendix 12 readiness, documentation coverage, and the trend
+
 ### Outside Studio Pro *(new in 1.1)*
 
 - **Command line and pull-request gate** — the same analysis without Studio Pro, reading the model
   with Mendix's own `mx` tool; the gate fails only on findings that are new since the base branch
+- **Pull-request bot** *(1.4)* — the review of the change as one comment on every pull request, from
+  a GitHub Action or an Azure Pipelines template
 - **MCP server for AI agents** — Maia, Claude Code, Cursor, VS Code and other agents can ask the
-  questions the pane answers; off until you start it, local only, token-protected; 37 tools from 1.3,
+  questions the pane answers; off until you start it, local only, token-protected; 39 tools from 1.4,
   four of which change the app only after a confirmation code and Studio Pro's own dialog
+- **Maia tools** *(1.4)* — on Studio Pro 11.12 and later, the same analyses as tools Maia calls
+  directly, turned on from the pane; the pane then also rescans by itself after a change
 
 ### Work with it
 
@@ -302,7 +339,9 @@ Coverage on the larger verification app: **96.2%** of references resolved to a s
 ## Performance
 
 A 52 MB, 2,282-document app scans in **15–20 seconds**. 93% of that is reading properties
-from the model, not traversal.
+from the model, not traversal. From 1.4 those properties are read on several threads (at most
+four on Studio Pro 10): about twice as fast on Studio Pro 11 and a quarter faster on 10.24, with
+exactly the same result.
 
 The scan runs off Studio Pro's UI thread, so the IDE stays responsive, and reports live
 progress rather than an indeterminate spinner. The result is cached, so everything after the
@@ -327,6 +366,11 @@ folder, and is never sent back to the pane once saved.
 committed: review them in Studio Pro's Changes pane. Before a delete, the list is saved to
 `%LOCALAPPDATA%\MendixArchitect` so you know what went.
 
+**Portfolio** cards stay under your user profile and hold figures and module names only, no document
+contents. **Maia tools** are off until you turn them on; turning them on writes two files in
+`extensions/MendixArchitectWeb`, after you confirm, and nothing in the model. The **pull-request bot**
+sends its comment only to the GitHub or Azure DevOps API of the pipeline it runs in.
+
 The **MCP server** for AI agents is off until you start it. It listens on `127.0.0.1` only, refuses
 requests from web pages and needs a token. Version history is read locally, and authors are shown
 as opaque hashes, never names or e-mail addresses. Outbound calls are recorded by location only;
@@ -341,6 +385,7 @@ headers and credentials are never read.
 | Studio Pro | 10.24.10 or later, including 11.x |
 | .NET | 8.0 runtime, shipped with Studio Pro |
 | Node | only for the optional command line and MCP server; the one Studio Pro installs is used |
+| Maia tools, live rescan | Studio Pro 11.12 or later *(1.4)*; everything else works the same on 10.24 |
 | Platform | Windows and macOS |
 
 ---
@@ -353,14 +398,16 @@ Full guides live in [docs/](docs/README.md).
 |---|---|
 | [Getting started](docs/getting-started.md) | Install, first scan, reading the overview |
 | [Explore](docs/explore.md) | Explorer, Graph, Network, Domain, Paths, Impact, Cycles, Inventory |
-| [Review](docs/review.md) | Recommendations, Rules, Naming, Unused, Reach, Tests, Duplicates |
+| [Review](docs/review.md) | Recommendations, Rules, Naming, Unused, Reach, Tests, Duplicates, repeated steps *(1.4)* |
+| [Portfolio](docs/portfolio.md) | Every app on this computer side by side *(1.4)* |
 | [Cleanup](docs/cleanup.md) | Delete, exclude and include documents, waves, the keep list *(1.3)* |
 | [Production](docs/production.md) | Go-live, Security, Performance, Integrations, Translations *(1.2)* |
 | [Reports and CI](docs/reports-and-ci.md) | Explain this app, dossier, SARIF, Compare |
 | [Evolve](docs/evolve.md) | Upgrade to Mendix 12 and 11, Hotspots, Debt, module health |
 | [Documentation](docs/documentation.md) | Coverage, drafts, documentation set, deprecation register *(1.3)* |
-| [Studio Pro integration](docs/studio-pro.md) | Right-click questions, editor tabs, Find Results, badge *(1.3)* |
-| [Agents and the command line](docs/agents-and-cli.md) | MCP server for AI agents, CLI and pull-request gate *(1.1)* |
+| [Studio Pro integration](docs/studio-pro.md) | Right-click questions, editor tabs, Find Results, badge *(1.3)*, live rescan *(1.4)* |
+| [Agents and the command line](docs/agents-and-cli.md) | MCP server for AI agents, Maia tools *(1.4)*, CLI and pull-request gate *(1.1)* |
+| [Pull-request bot](docs/pull-request-bot.md) | One comment per pull request, GitHub Action, Azure Pipelines *(1.4)* |
 | [Ask](docs/ask.md) | Questions in plain language, local or cloud |
 | [What it cannot see](docs/limits.md) | The honest limits, and why each exists |
 | [Troubleshooting](docs/troubleshooting.md) | When something looks wrong |

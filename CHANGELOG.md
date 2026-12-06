@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.4.0 — 2026-12-06
+
+**Many apps, every pull request, and Maia.** A view across every app you have scanned, the review of
+a change as a comment on each pull request, Maia tools in the same package, a pane that keeps itself
+up to date on Studio Pro 11.12 and later, faster scans, and a new kind of duplicate: the same steps
+pasted into several flows. 36 views and 39 MCP tools. Verified live on Studio Pro 10.24.10 and 11.14.0
+from one build.
+
+**Portfolio** (Overview → Portfolio, new) — every app scanned with Mendix Architect on this computer,
+side by side. Size against debt per document, the figure that compares apps fairly, with the "big and
+costly" corner shaded; debt per document with ▲ / ▼ against the scan before; module grades per app;
+readiness (go-live with its blockers, Mendix 12, documentation, modules graded A or B); debt per
+document over time; the weakest modules. *Export Markdown* for a steering meeting or a wiki. Every
+figure is the one the app's own tabs show. Each scan leaves a small card (figures and module names,
+no document contents) under your user profile; the last 30 per app are kept. The command line builds
+the same with `portfolio`, for a pipeline that watches several apps.
+
+**Pull-request bot** — the review of the change and the architecture gate as **one comment on every
+pull request**, updated on every push, failing only on findings that are new. A GitHub Action
+(`MohamedElNady/Mendix-Architect-Extension/action@v1`) and an Azure Pipelines template run the
+command-line tool that ships in the module; the pipeline downloads MxBuild of the app's version from
+Mendix to read the model. In any other pipeline, `check --comment` writes the comment and `pr-comment`
+posts it. System → CI's snippets use the action and the template. Guide:
+[docs/pull-request-bot.md](docs/pull-request-bot.md).
+
+**Maia tools, in the same package** (Studio Pro 11.12 and later) — System → Agents → Maia →
+**Turn on Maia tools**: 16 analyses and 4 actions become tools Maia can call, with no server and no
+token. Studio Pro asks before each call, and the actions (delete or exclude, include again, apply
+renames, write documentation) keep their confirmation code and Studio Pro's own dialog. The pane says
+what it writes (two files in `extensions/MendixArchitectWeb`, nothing in the model) and asks first;
+*Turn off* removes them. On Studio Pro 10.24 nothing changes.
+
+**A pane that keeps up** (Studio Pro 11.12 and later, with the Maia tools turned on) — Studio Pro's
+change events reach the pane. It says how many documents changed since the scan and, once the model
+has been quiet for 30 seconds, rescans by itself ("Rescanning in 12 s if nothing else changes"). It
+waits while one of its dialogs is open; *Rescan by itself* switches it off. An editor tab showing the
+same app picks up the new scan too.
+
+**Faster scans** — the model's properties are read on several threads before the analysis, which
+itself is unchanged: about twice as fast on Studio Pro 11 and a quarter faster on 10.24, with exactly
+the same result.
+
+**Repeated steps** (Review → Duplicates, new) — chains of three or more actions with exactly the same
+settings, variable names aside, pasted into several microflows or nanoflows: the copy-paste a
+sub-microflow is for. The longest repeat only, sorted by the actions one sub-microflow would save, with
+the steps and where each copy starts. New rule **MF010** (a note); MCP tool `repeated_steps`.
+
+**Fixed** — comparing with a commit now checks out the whole commit, so the app's Java libraries,
+JavaScript, widgets and theme no longer look new; history findings, which a past commit cannot
+measure, are left out of that comparison. A scatter chart's zone label no longer covers the name of
+the highest point. Recommendations → *Where to start* no longer grows to three times its size in a
+wide editor tab.
+
+**Agents** — 39 MCP tools, with `portfolio` and `repeated_steps`.
+
+**Changed** — the first time an app is opened after updating, it is scanned again. SARIF gains rule
+MF010, a note, so the first pipeline run on 1.4 may report it as new: accept it with a baseline, or
+run the gate with `--fail-on new-warnings`.
+
 ## 1.3.0 — 2026-11-26
 
 **Clean up, document, decide.** The biggest release so far, and the first that can change your app:

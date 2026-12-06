@@ -1,0 +1,95 @@
+# Mendix Architect: architecture review on every pull request, for Azure DevOps.
+#
+# A step template. Run it from the pipeline your branch policy uses for build validation:
+#
+#   trigger: none
+#   pool: { vmImage: ubuntu-latest }
+#   steps:
+#     - checkout: self
+#       fetchDepth: 0                       # the base branch's model is read from Git history
+#     - template: mendix-architect.yml      # this file, copied into your repository
+#       parameters:
+#         mpr: MyApp.mpr
+#         mxbuildVersion: 10.24.10.83478    # the app's Studio Pro version
+#
+# The build service needs "Contribute to pull requests" on the repository (Project settings →
+# Repositories → Security) for the comment; the gate works without it.
+parameters:
+  - name: mpr
+    type: string
+  - name: mxbuildVersion
+    type: string
+    default: ""
+  - name: mx
+    type: string
+    default: ""
+  - name: cli
+    type: string
+    default: ""
+  - name: base
+    type: string
+    default: ""
+  - name: failOn
+    type: string
+    default: new
+  - name: comment
+    type: boolean
+    default: true
+
+steps:
+  - task: UseNode@1
+    inputs:
+      version: 20.x
+
+  - ${{ if and(eq(parameters.mx, ''), ne(parameters.mxbuildVersion, '')) }}:
+    - task: UseDotNet@2
+      inputs:
+        packageType: runtime
+        version: 8.0.x
+    - bash: |
+        set -euo pipefail
+        dir="$(Agent.TempDirectory)/mxbuild-${{ parameters.mxbuildVersion }}"
+        if [ ! -x "$dir/modeler/mx" ]; then
+          mkdir -p "$dir"
+          curl -fsSL "https://cdn.mendix.com/runtime/mxbuild-${{ parameters.mxbuildVersion }}.tar.gz" | tar -xz -C "$dir"
+        fi
+        echo "##vso[task.setvariable variable=MX_EXE]$dir/modeler/mx"
+      displayName: MxBuild ${{ parameters.mxbuildVersion }}
+
+  - bash: |
+      # +e: the gate's exit code 1 must not end the step before the comment (Azure does not add -e today; be explicit).
+      set +e -uo pipefail
+      if [ -n "${{ parameters.mx }}" ]; then export MX_EXE="${{ parameters.mx }}"; fi
+      mpr="${{ parameters.mpr }}"
+      cli="${{ parameters.cli }}"
+      cli="${cli:-$(dirname "$mpr")/extensions/MendixArchitect/cli/mendix-architect.mjs}"
+      if [ ! -f "$cli" ]; then
+        echo "##vso[task.logissue type=error]$cli not found. Install Mendix Architect in the app (it ships the CLI), or set the cli parameter."
+        exit 2
+      fi
+      base="${{ parameters.base }}"
+      target="${SYSTEM_PULLREQUEST_TARGETBRANCH:-refs/heads/main}"
+      base="${base:-origin/${target#refs/heads/}}"
+      out="$(Agent.TempDirectory)/mendix-architect"
+      mkdir -p "$out"
+      node "$cli" check --mpr "$mpr" --base-commit "$base" --comment "$out/comment.md" --summary "$out/summary.md" --fail-on "${{ parameters.failOn }}"
+      code=$?
+      echo "##vso[task.setvariable variable=MA_CODE]$code"
+      echo "##vso[task.setvariable variable=MA_CLI]$cli"
+      echo "##vso[task.setvariable variable=MA_COMMENT]$out/comment.md"
+      [ -f "$out/summary.md" ] && echo "##vso[task.uploadsummary]$out/summary.md"
+      if [ $code -gt 1 ]; then exit $code; fi
+    displayName: Mendix Architect review
+
+  - ${{ if eq(parameters.comment, true) }}:
+    - bash: node "$(MA_CLI)" pr-comment --file "$(MA_COMMENT)" --provider azure
+      displayName: Comment on the pull request
+      condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+  - bash: |
+      echo "##vso[task.logissue type=error]Mendix Architect: the change brings new findings (fail-on ${{ parameters.failOn }}). See the pull-request comment."
+      exit 1
+    displayName: Gate
+    condition: and(succeeded(), eq(variables['MA_CODE'], '1'))

@@ -15,10 +15,11 @@ Mendix 12.
   Cursor, VS Code and most other agents support.
 - It is **off until you start it**, listens on `127.0.0.1` only (port 7791 by default), refuses
   requests from web pages, and requires a token. It stops when Studio Pro closes.
-- **37 tools** (15 since 1.1, 21 since 1.2). They answer from the last scan; rescan in the pane to
-  update what agents see. 1.3 added the access matrix, page flow, module health, the rename plan,
-  compare with a commit, the review of a change, entity lifecycle, documentation coverage and drafts,
-  the documentation set, deprecations and the cleanup plan.
+- **39 tools** (15 since 1.1, 21 since 1.2, 37 since 1.3). They answer from the last scan; rescan in
+  the pane to update what agents see. 1.3 added the access matrix, page flow, module health, the
+  rename plan, compare with a commit, the review of a change, entity lifecycle, documentation
+  coverage and drafts, the documentation set, deprecations and the cleanup plan; 1.4 added
+  `portfolio` and `repeated_steps`.
 - **Four tools change the app**: `delete_unused_documents` (delete or exclude), `include_excluded_documents`,
   `apply_renames` and `write_documentation`. Each takes **two calls**: the first changes nothing and returns
   the exact list with a confirmation code the agent must show you; the second, with the code, asks the
@@ -36,6 +37,28 @@ tick *Show token*.
 3. **Authentication**: **Bearer Token**, and paste the token from the Agents tab.
 4. Expand the card and enable the tools: tools from a new server start disabled.
 
+## Maia tools, without a server *(1.4)*
+
+On **Studio Pro 11.12 and later**, Maia can call the analyses directly, with no server and no token.
+They come in the same package, as a small web add-on that stays off until you turn it on:
+
+1. **System → Agents → Maia → Turn on Maia tools.** The pane says what it writes (two files in
+   `extensions/MendixArchitectWeb`, nothing in the model) and asks first.
+2. Close the app and open it again: Studio Pro loads web extensions when an app opens. Then open
+   Mendix Architect once.
+3. **View → Extensions Overview → MendixArchitectWeb**: tick **register-ai-tools**. The tools
+   register at once. System → Agents shows whether they did, or why not.
+4. Ask Maia, for example *"Which user roles can change Order, and where is it deleted?"*.
+
+16 analyses and the same 4 actions become tools named `mendix_architect_<tool>`. Studio Pro asks
+before Maia runs each one, and the actions keep the confirmation code and Studio Pro's own dialog,
+with undo. Commit the folder with the app and the team gets the tools; when the module is updated,
+the copy is brought up to date. **Turn off** removes the two files and nothing else. Tool
+registration needs 11.12.5 or later; it was verified on 11.14.
+
+With the add-on on, the pane also hears about changes and rescans by itself: see
+[live rescan](studio-pro.md#live-rescan-14).
+
 ## Command line and pull-request gate
 
 The command-line tool is `extensions/MendixArchitect/cli/mendix-architect.mjs` in your app folder.
@@ -50,6 +73,9 @@ node mendix-architect.mjs c4     --mpr App.mpr --format structurizr --out worksp
 node mendix-architect.mjs check  --mpr App.mpr --base-commit main --review review.md   # 1.3
 node mendix-architect.mjs workitems --mpr App.mpr --out workitems.csv                  # 1.3
 node mendix-architect.mjs docs   --mpr App.mpr --out-dir docs --format md              # 1.3
+node mendix-architect.mjs portfolio --apps D:/apps --out portfolio.md                  # 1.4
+node mendix-architect.mjs check  --mpr App.mpr --base-commit main --comment comment.md # 1.4
+node mendix-architect.mjs pr-comment --file comment.md                                # 1.4
 ```
 
 `commits` lists the commits that changed the model, and `scan-commit` scans one. The command line
@@ -62,3 +88,5 @@ suppressed in the rule file with a reason; they are shown but never fail the gat
 The summary also says how much debt the change adds and how much it pays off.
 
 **System → CI** in the pane previews the gate against a saved scan and has pipeline snippets.
+From 1.4 the gate and the review can be one comment on every pull request: see the
+[pull-request bot](pull-request-bot.md).

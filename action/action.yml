@@ -1,0 +1,138 @@
+# Mendix Architect: architecture review on every pull request.
+#
+# Runs the command-line tool that ships inside the Mendix Architect module (no download of the tool),
+# compares the pull request with its base branch, posts one comment on the pull request (updated on
+# every push), and fails the check only on findings that are new.
+#
+#   on: pull_request
+#   permissions: { contents: read, pull-requests: write }
+#   steps:
+#     - uses: actions/checkout@v4
+#       with: { fetch-depth: 0 }          # the base branch's model is read from Git history
+#     - uses: MohamedElNady/Mendix-Architect-Extension/action@v1
+#       with:
+#         mpr: MyApp.mpr
+#         mxbuild-version: 10.24.10.83478  # the app's Studio Pro version
+name: Mendix Architect review
+description: Architecture review of a Mendix pull request, as one comment and a gate on new findings.
+author: Mohamed ElNady
+branding:
+  icon: git-pull-request
+  color: green
+
+inputs:
+  mpr:
+    description: Path to the app's .mpr file, from the repository root.
+    required: true
+  mxbuild-version:
+    description: >-
+      Full Studio Pro version of the app (for example 10.24.10.83478). MxBuild of that version is
+      downloaded from cdn.mendix.com to read the model. Leave empty when the runner already has mx (set `mx`).
+    required: false
+    default: ""
+  mx:
+    description: Path to an mx executable already on the runner. Wins over mxbuild-version.
+    required: false
+    default: ""
+  cli:
+    description: Path to mendix-architect.mjs. Default, the one inside the module, beside the .mpr.
+    required: false
+    default: ""
+  base:
+    description: Branch or commit to compare with. Default, the pull request's base branch.
+    required: false
+    default: ""
+  fail-on:
+    description: new | new-warnings | any | never
+    required: false
+    default: new
+  comment:
+    description: Post (or update) the comment on the pull request. true | false
+    required: false
+    default: "true"
+  sarif:
+    description: Also write mendix-architect.sarif, for github/codeql-action/upload-sarif. true | false
+    required: false
+    default: "false"
+
+outputs:
+  comment-file:
+    description: The comment as Markdown, also kept when comment is false.
+    value: ${{ steps.check.outputs.comment-file }}
+  failed:
+    description: true when the gate failed.
+    value: ${{ steps.check.outputs.failed }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: MxBuild ${{ inputs.mxbuild-version }}
+      if: inputs.mx == '' && inputs.mxbuild-version != ''
+      shell: bash
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/mxbuild-${{ inputs.mxbuild-version }}"
+        if [ ! -x "$dir/modeler/mx" ]; then
+          mkdir -p "$dir"
+          curl -fsSL "https://cdn.mendix.com/runtime/mxbuild-${{ inputs.mxbuild-version }}.tar.gz" | tar -xz -C "$dir"
+        fi
+        echo "MX_EXE=$dir/modeler/mx" >> "$GITHUB_ENV"
+
+    - uses: actions/setup-dotnet@v4
+      if: inputs.mx == '' && inputs.mxbuild-version != ''
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Review the change
+      id: check
+      shell: bash
+      env:
+        MX_INPUT: ${{ inputs.mx }}
+        MPR: ${{ inputs.mpr }}
+        CLI: ${{ inputs.cli }}
+        BASE: ${{ inputs.base }}
+        BASE_REF: ${{ github.base_ref }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF: ${{ inputs.sarif }}
+      run: |
+        # GitHub runs composite bash steps with -e: without +e the gate's exit code 1 would end the step
+        # before the comment is written and posted (found on the first hosted run).
+        set +e -uo pipefail
+        if [ -n "$MX_INPUT" ]; then export MX_EXE="$MX_INPUT"; fi
+        cli="${CLI:-$(dirname "$MPR")/extensions/MendixArchitect/cli/mendix-architect.mjs}"
+        if [ ! -f "$cli" ]; then
+          echo "::error::$cli not found. Install Mendix Architect in the app (it ships the CLI), or set the cli input."
+          exit 2
+        fi
+        base="${BASE:-origin/$BASE_REF}"
+        out="$RUNNER_TEMP/mendix-architect"
+        mkdir -p "$out"
+        args=(check --mpr "$MPR" --base-commit "$base" --comment "$out/comment.md" --summary "$out/summary.md" --fail-on "$FAIL_ON")
+        if [ "$SARIF" = "true" ]; then args+=(--sarif mendix-architect.sarif); fi
+        node "$cli" "${args[@]}"
+        code=$?
+        echo "comment-file=$out/comment.md" >> "$GITHUB_OUTPUT"
+        echo "failed=$([ $code -eq 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        [ -f "$out/summary.md" ] && cat "$out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "cli=$cli" >> "$GITHUB_OUTPUT"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        # 0 passed, 1 gate failed (reported after the comment), anything else: the tool could not run.
+        if [ $code -gt 1 ]; then exit $code; fi
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.check.outputs.comment-file != ''
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node "${{ steps.check.outputs.cli }}" pr-comment --file "${{ steps.check.outputs.comment-file }}" --provider github
+
+    - name: Gate
+      if: steps.check.outputs.code == '1'
+      shell: bash
+      run: |
+        echo "::error::Mendix Architect: the change brings new findings (fail-on ${{ inputs.fail-on }}). See the pull-request comment."
+        exit 1

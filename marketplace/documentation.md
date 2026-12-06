@@ -4,9 +4,9 @@
 
 Mendix Architect is a Studio Pro extension for developers, technical leads and solution architects. It scans the model once and answers the questions that otherwise cost an afternoon of clicking: what depends on this, what breaks if I change it, what can I safely remove, what blocks Mendix 12, and how did this app end up shaped like this.
 
-Version **1.3.0**. Works with Studio Pro **10.24.10 and later, including 11.x**, from a single build. Version 1.3 was verified live on 10.24.10 and 11.14.0.
+Version **1.4.0**. Works with Studio Pro **10.24.10 and later, including 11.x**, from a single build. Version 1.4 was verified live on 10.24.10 and 11.14.0. Maia tools and the live rescan need 11.12 or later.
 
-Watch what is new in 1.3 (3 min 38 s): https://youtu.be/qnJHF9jg8OM
+What was new in 1.3 (3 min 38 s): https://youtu.be/qnJHF9jg8OM
 
 What was new in 1.2 (2 min 47 s): https://youtu.be/CBsv5-0Jl5Y
 
@@ -21,12 +21,16 @@ Screenshots and the full guides are on GitHub: https://github.com/MohamedElNady/
 - **An audit.** See which role may create, read, write and delete each entity, and open each page.
 - **Planning the next release.** Size the Mendix 12 (React client) upgrade, find the hotspots in your Git history, and see your technical debt in days.
 - **Going live.** Get the production review as a checklist: security settings, published services, performance anti-patterns, integration error handling and missing translations.
-- **Reviewing a pull request.** Run the same analysis in your pipeline and fail only on findings that are new.
-- **Working with AI agents.** Let Maia, Claude Code, Cursor or VS Code ask the same questions the pane answers.
+- **Looking after several apps.** See every app you have scanned side by side: debt per document, module grades, go-live and Mendix 12 readiness, and the trend.
+- **Reviewing a pull request.** Get the review of the change as one comment on every pull request, from a GitHub Action or an Azure Pipelines template, and fail only on findings that are new.
+- **Working with AI agents.** Let Maia, Claude Code, Cursor or VS Code ask the same questions the pane answers. On Studio Pro 11.12 and later, Maia can call them directly.
 
 ## Features
 
-The pane has 35 views in six groups.
+The pane has 36 views in six groups.
+
+**Overview**
+- Portfolio (new in 1.4): every app scanned on this computer side by side: size against debt per document, module grades, go-live and Mendix 12 readiness, documentation coverage, the trend and the weakest modules, exported as Markdown
 
 **Explore**
 - Explorer: search every document, filter by type and module, with usage counts
@@ -51,7 +55,7 @@ The pane has 35 views in six groups.
 - Unused: removal candidates with a confidence rating and the reasoning behind it; from 1.3 cleanup: delete or exclude in waves, include again, a team keep list
 - Reachability across six kinds of entry point
 - Tests (new in 1.1): which microflows the unit tests reach, and the risky ones none reach
-- Duplicates (new in 1.1): copied-and-renamed microflows and pages
+- Duplicates (new in 1.1): copied-and-renamed microflows and pages; from 1.4 repeated steps, the same chain of actions pasted into several flows, with the actions a sub-microflow would save
 - Safe delete: what breaks, and what is freed, if an element were removed
 
 **Production** (new in 1.2)
@@ -74,10 +78,11 @@ The pane has 35 views in six groups.
 - SARIF export for GitHub Code Scanning, Azure DevOps, SonarQube and VS Code
 - Findings in Studio Pro's own Errors pane
 - Compare: what a branch changed architecturally, against a saved scan or any commit, with a review of the change for pull requests
+- Pull-request bot (new in 1.4): the review of the change and the gate as one comment on every pull request, from a GitHub Action or an Azure Pipelines template
 
 **System**
 - Ask: questions in plain language, answered from the measured facts, using a local model (Ollama) or any OpenAI-compatible endpoint
-- Agents (new in 1.1): an MCP server for AI agents, 37 tools from 1.3
+- Agents (new in 1.1): an MCP server for AI agents, 39 tools from 1.4; on Studio Pro 11.12 and later, Maia tools without a server (new in 1.4)
 - CI (new in 1.1): a preview of the pull-request gate, and pipeline snippets
 - Diagnostics: scan coverage and what the scanner saw
 - English and Dutch: the whole interface (1.2)
@@ -88,7 +93,8 @@ The pane has 35 views in six groups.
 - Nothing else to install. The extension, its command-line tool and its MCP server ship inside the module and run on the Node that comes with Studio Pro.
 - Optional: Git history in the app folder, for Hotspots.
 - Optional: a local Ollama model or any OpenAI-compatible endpoint, for Ask.
-- Optional, for pipelines: Mendix's `mx` tool, which every Studio Pro installation includes.
+- Optional, for pipelines: Mendix's `mx` tool, which every Studio Pro installation includes. The pull-request bot downloads MxBuild of the app's version from Mendix.
+- Optional: Studio Pro 11.12 or later, for the Maia tools and the live rescan.
 
 ## Installation
 
@@ -109,8 +115,9 @@ None is required. The first scan starts on its own: a 52 MB app takes 15 to 20 s
 Optional:
 - **Rule file.** Layering rules, policies, sensitive attributes, your naming convention, a keep list, team labels and your own debt prices live in `mendix-architect.rules.json` in the app folder, so they are reviewed and committed with the app. Create and edit it from **Review → Rules**.
 - **Ask.** Point it at a local Ollama model, or at any OpenAI-compatible endpoint, under **System → Ask**.
+- **Maia tools** (Studio Pro 11.12 and later). Under **System → Agents → Maia**, click **Turn on Maia tools** and confirm. Reopen the app, open Mendix Architect once, then tick **register-ai-tools** under **View → Extensions Overview → MendixArchitectWeb**. With the tools on, the pane also rescans by itself after you change the model.
 - **AI agents.** Under **System → Agents**, click **Start server**. To connect Maia (Studio Pro 11.8 and later): **View → MCP Settings → Add MCP Server**, URL `http://127.0.0.1:7791/mcp`, connection type **HTTP (Streamable)**, authentication **Bearer Token** with the token from the Agents tab, then enable the tools.
-- **Pipelines.** The command-line tool ships inside the module, at `extensions/MendixArchitect/cli/mendix-architect.mjs`. It runs on Node and reads the model with Mendix's own `mx` tool, so no Studio Pro is needed. **System → CI** has ready-made snippets for GitHub Actions and Azure DevOps.
+- **Pipelines.** The command-line tool ships inside the module, at `extensions/MendixArchitect/cli/mendix-architect.mjs`. It runs on Node and reads the model with Mendix's own `mx` tool, so no Studio Pro is needed. **System → CI** has ready-made snippets for the GitHub Action and the Azure Pipelines template that post one comment on every pull request.
 
 ## Privacy and security
 
@@ -118,6 +125,8 @@ Optional:
 - The extension changes your app only when you ask and confirm: deleting, excluding or including documents, renaming, writing documentation or tidying a domain model. Each change is listed first, happens in one Studio Pro step and is never committed for you. The command-line tool never changes anything.
 - AI agents cannot change your app on their own: a change takes a confirmation code, and Studio Pro shows its own question dialog before anything happens.
 - The go-live checklist never reads names or passwords: the administrator is recorded only as "default name or not", demo users as a count, constants without values.
+- Turning on the Maia tools writes two files in `extensions/MendixArchitectWeb`, after you confirm, and nothing in the model. Turning them off removes them.
+- Portfolio cards stay under your user profile and hold figures and module names, never document contents.
 - The MCP server is off until you start it. It listens on `127.0.0.1` only, refuses requests from web pages, and requires a token.
 - Ask is the only feature that contacts another machine, and only after you configure it. It sends a digest of measured facts (counts, coupling, findings), never document contents. With Ollama, nothing leaves the machine.
 - Git authors are shown as opaque hashes, never names or e-mail addresses. Outbound calls are recorded by location only; headers and credentials are never read.
@@ -128,7 +137,7 @@ Optional:
 - **Unused means "candidate", never "dead code".** A document can still be used by reflection or runtime configuration. Platform entry points, Mendix's "mark as used", URLs, excluded documents and Marketplace modules are ruled out first.
 - **Java and JavaScript action bodies are not in the model**, only their signatures. Calls made from inside them are not visible.
 - **XPath is read, not evaluated.** Names inside constraints are resolved against the model; anything that does not resolve is reported, not guessed.
-- **There are no model-change events** in the Studio Pro extension API, so the scan does not refresh by itself: click Rescan.
+- **There are no model-change events** in the C# extension API, so on Studio Pro 10.24 the scan does not refresh by itself: click Rescan. On 11.12 and later, with the Maia tools on, the pane rescans by itself.
 - **Thresholds come from your app**, not from a rulebook, and every finding shows what was measured. Debt prices are averages: use them for order of magnitude and trend.
 - **Hotspots needs Git history.** Without it, that view says so.
 - Nothing is reported at severity `error`: these are architectural opinions and must not fail a build on their own.
@@ -138,6 +147,20 @@ Optional:
 - **The extension does not appear under Extensions.** Make sure you chose *Trust module and enable extension* when importing. If you declined, re-open the app, or trust the module from the extension prompt.
 - **A number looks wrong.** Open **System → Diagnostics**. It reports scan coverage, unresolved references by property, and the metamodel types the scanner saw. That page usually explains what happened without sharing your model.
 - **The pipeline cannot find `mx`.** Pass `--mx`, set `MX_EXE`, or put `mx` on the PATH. Otherwise the tool looks for an installed Studio Pro that matches the app's version.
+
+## Release notes: 1.4.0
+
+Many apps, every pull request, and Maia.
+
+- Portfolio: every app scanned on this computer side by side: size against debt per document, module grades, readiness for go-live and Mendix 12, documentation, the trend and the weakest modules. Export Markdown; `portfolio` on the command line.
+- Pull-request bot: the review of the change and the gate as one comment on every pull request, updated on every push, failing only on new findings. A GitHub Action and an Azure Pipelines template.
+- Maia tools in the same package (Studio Pro 11.12 and later): 16 analyses and 4 actions as Maia tools, without a server or token, turned on from the pane.
+- Live rescan (Studio Pro 11.12 and later, Maia tools on): the pane sees Studio Pro's changes and rescans by itself once the model is quiet.
+- Repeated steps: the same chain of actions pasted into several microflows or nanoflows, with what one sub-microflow would save. New rule MF010.
+- Faster scans: about twice as fast on Studio Pro 11 and a quarter faster on 10.24, with the same result.
+- Fixed: comparing with a commit no longer reports the app's own Java libraries, JavaScript, widgets and theme as new; two chart layout fixes.
+- 39 MCP tools.
+- Note: your app is scanned again once after updating. In pipelines, the first run on 1.4 may report MF010 as new: accept it with a baseline, or use --fail-on new-warnings.
 
 ## Release notes: 1.3.0
 
@@ -193,13 +216,16 @@ No. The scan runs locally and is cached under your user profile. Ask is the only
 A 52 MB app takes 15 to 20 seconds the first time. After that the cached result opens instantly, also after restarting Studio Pro.
 
 **Does it work with Mendix 11?**
-Yes. The same module works in Studio Pro 10.24.10 and later, including 11.x.
+Yes. The same module works in Studio Pro 10.24.10 and later, including 11.x. On 11.12 and later it can also give Maia its tools and rescan by itself after a change.
+
+**Does Maia need the MCP server?**
+No. On Studio Pro 11.12 and later, turn on the Maia tools under System → Agents → Maia: Maia then calls them directly, and Studio Pro asks you before each call. The MCP server is for other agents, and for Maia on older versions.
 
 **Why does a finding say "candidate"?**
 Because the model cannot prove everything. Reflection, runtime configuration and Java code can use a document the scanner cannot see, so Unused lists candidates with a confidence rating and the reason, never "dead code".
 
 **Can I use it in a pipeline?**
-Yes. The command-line tool reads the model with Mendix's own `mx` tool, needs no Studio Pro, exports SARIF and can fail a pull request only on new findings. System → CI has ready-made snippets for GitHub Actions and Azure DevOps.
+Yes. The command-line tool reads the model with Mendix's own `mx` tool, needs no Studio Pro, exports SARIF and can fail a pull request only on new findings. From 1.4 it also posts one comment on every pull request, from a GitHub Action or an Azure Pipelines template. System → CI has the snippets.
 
 ## Support
 
