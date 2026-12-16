@@ -43,6 +43,11 @@ command-line tool never changes anything.
 
 **Many apps, every pull request, and Maia.** Full notes: [CHANGELOG.md](CHANGELOG.md).
 
+[![Mendix Architect 1.4 — what's new (video, 2:31)](video/mendix-architect-1.4-cover.png)](https://youtu.be/oAjOh0niq8U)
+
+▶ **[Watch the 1.4 video on YouTube](https://youtu.be/oAjOh0niq8U)** (2 min 31 s, with voice-over; [download](video/mendix-architect-1.4-whats-new.mp4)):
+the portfolio, the pull-request bot, Maia tools, live rescan and repeated steps.
+
 | Area | New in 1.4.0 |
 |---|---|
 | **Portfolio** | Every app scanned on this computer side by side: size against debt per document, module grades, go-live and Mendix 12 readiness, documentation, the trend, the weakest modules · *Export Markdown* · `portfolio` on the command line |

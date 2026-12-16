@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 — 2026-12-06
+## 1.4.0 — 2026-12-16
 
 **Many apps, every pull request, and Maia.** A view across every app you have scanned, the review of
 a change as a comment on each pull request, Maia tools in the same package, a pane that keeps itself

@@ -6,6 +6,8 @@ Mendix Architect is a Studio Pro extension for developers, technical leads and s
 
 Version **1.4.0**. Works with Studio Pro **10.24.10 and later, including 11.x**, from a single build. Version 1.4 was verified live on 10.24.10 and 11.14.0. Maia tools and the live rescan need 11.12 or later.
 
+What's new in 1.4 (2 min 31 s): https://youtu.be/oAjOh0niq8U
+
 What was new in 1.3 (3 min 38 s): https://youtu.be/qnJHF9jg8OM
 
 What was new in 1.2 (2 min 47 s): https://youtu.be/CBsv5-0Jl5Y
